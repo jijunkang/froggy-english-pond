@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐸 呱呱英语池塘 · Froggy English Pond</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;color:#1d3d2f;user-select:none;touch-action:manipulation;background:#8fd8f8}
+button{font-family:inherit;cursor:pointer}
+#app{min-height:100vh;display:flex;flex-direction:column}
+
+/* ===== 顶栏 ===== */
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,60,90,.12)}
+.icon-btn{width:46px;height:46px;border-radius:999px;border:3px solid #2f9ed8;background:#fff;font-size:1.4rem;flex:0 0 auto}
+.page-title{flex:1;text-align:center;font-weight:800;font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star-box{background:#fff;border:3px solid #ffd43b;border-radius:999px;padding:8px 16px;font-weight:800;font-size:1.15rem;flex:0 0 auto;white-space:nowrap}
+.pulse{animation:pulse .5s ease}
+@keyframes pulse{50%{transform:scale(1.28)}}
+#main{flex:1;display:flex;flex-direction:column}
+
+/* ===== 通用按钮 ===== */
+.btn{font-size:1.35rem;font-weight:800;padding:14px 26px;border-radius:999px;border:none;box-shadow:0 5px 0 rgba(0,40,60,.18);color:#1d3d2f}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,40,60,.18)}
+.btn-audio{background:#ffd43b}
+.btn-mic{background:#4dabf7;color:#fff}
+.btn-ok{background:#51cf66;color:#fff}
+.btn-nav{background:#fff;border:3px solid #2f9ed8;box-shadow:0 4px 0 rgba(0,60,90,.15)}
+.btn-small{font-size:1.1rem;padding:10px 18px}
+.listening{animation:pulse 1s ease infinite}
+
+/* ===== 首页 ===== */
+.view{flex:1;display:flex;flex-direction:column}
+.bg-home{background:linear-gradient(180deg,#bfeaff 0%,#9ee1fb 38%,#5cc4ef 55%,#2f9ed8 100%)}
+.sky{position:relative;height:150px}
+.sun{position:absolute;right:36px;top:18px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a3,#ffd43b 60%,#f5b921);box-shadow:0 0 40px 14px rgba(255,220,90,.55);animation:sunpulse 4s ease-in-out infinite}
+@keyframes sunpulse{50%{box-shadow:0 0 55px 22px rgba(255,220,90,.7)}}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.9;filter:blur(1px)}
+.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.c1{width:110px;height:34px;left:8%;top:26px;animation:drift 26s ease-in-out infinite}
+.c1::after{width:52px;height:52px;left:22px;top:-24px}
+.c2{width:80px;height:26px;left:46%;top:64px;animation:drift 34s ease-in-out infinite reverse}
+.c2::after{width:38px;height:38px;left:18px;top:-18px}
+@keyframes drift{0%{transform:translateX(-60px)}50%{transform:translateX(120px)}100%{transform:translateX(-60px)}}
+.hero{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;padding:4px 16px 10px}
+.frog-wrap{cursor:pointer;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 10px 8px rgba(0,50,80,.25))}
+.frog-wrap svg{width:clamp(120px,20vw,170px);height:auto;display:block}
+@keyframes bob{50%{transform:translateY(-9px)}}
+.hop{animation:hop .55s ease !important}
+@keyframes hop{40%{transform:translateY(-26px) scale(1.06)}}
+.bubble{position:relative;background:#fff;border-radius:18px;padding:14px 20px;font-size:1.3rem;font-weight:700;max-width:340px;box-shadow:0 6px 16px rgba(0,60,90,.18);line-height:1.5}
+.bubble::after{content:'';position:absolute;bottom:-12px;left:46px;border:13px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble .en{color:#1c7ed6}
+.bubble-side::after{left:auto;right:46px}
+.story-line{margin:2px auto 8px;background:rgba(255,255,255,.65);border-radius:999px;padding:8px 18px;font-size:1.05rem;font-weight:700;color:#155e75;text-align:center;max-width:680px;width:calc(100% - 32px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,190px));gap:20px;justify-content:center;padding:16px 20px 40px}
+.module-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:1/0.92;border-radius:50% 50% 46% 46%/60% 60% 42% 42%;background:linear-gradient(160deg,#6fd03c,#3f9e26);border:none;color:#fff;box-shadow:0 10px 0 rgba(0,60,20,.22),inset 0 -14px 0 rgba(0,0,0,.08)}
+.module-card .mc-icon{font-size:3rem;line-height:1}
+.module-card .mc-name{font-size:1.3rem;font-weight:900;text-shadow:0 2px 3px rgba(0,40,10,.4)}
+.module-card .mc-en{font-size:.95rem;font-weight:700;opacity:.9}
+.module-card:active{transform:translateY(4px)}
+.module-card.soon{filter:grayscale(.6);opacity:.78}
+.soon-badge{position:absolute;top:-8px;right:-4px;background:#ff8787;color:#fff;border-radius:999px;padding:4px 10px;font-size:.85rem;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+
+/* ===== 字母荷叶 ===== */
+.bg-water{background:linear-gradient(180deg,#6fc7f2 0%,#2f9ed8 100%)}
+.page-head{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:14px 16px 4px;color:#fff;text-align:center}
+.progress-note{font-size:1.25rem;font-weight:800;text-shadow:0 2px 3px rgba(0,50,80,.35)}
+.pads{display:flex;flex-wrap:wrap;gap:16px 14px;justify-content:center;padding:18px 14px 40px}
+.pad{position:relative;width:clamp(70px,10.5vw,102px);aspect-ratio:1/1;border-radius:50%;border:none;background:conic-gradient(from 130deg at 50% 50%,#55b52f 0deg 336deg,transparent 336deg 360deg);color:#fff;font-size:clamp(1.9rem,4.5vw,2.7rem);font-weight:900;text-shadow:0 2px 3px rgba(0,40,10,.45);filter:drop-shadow(0 6px 5px rgba(0,60,20,.28))}
+.pad:active{transform:translateY(3px)}
+.pad .mini{position:absolute;right:6%;bottom:4%;font-size:1.25rem}
+
+/* ===== 学字母 ===== */
+.letter-page{flex:1;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 16px 40px}
+.letter-card{background:#fff;border-radius:28px;padding:22px 34px;text-align:center;box-shadow:0 12px 28px rgba(0,60,90,.25);max-width:640px;width:100%}
+.big-letter{font-size:clamp(4rem,12vw,7rem);font-weight:900;color:#2f9e44;letter-spacing:.04em;line-height:1.1}
+.big-letter .lower{color:#66a80f}
+.word-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
+.word-emoji{font-size:clamp(3rem,8vw,4.4rem)}
+.word-en{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:900;color:#1c7ed6;text-transform:lowercase}
+.ipa-line{margin-top:8px;font-size:1.15rem;color:#555;font-weight:700}
+.coach-row{display:flex;align-items:center;gap:14px;max-width:660px;width:100%;justify-content:center;flex-wrap:wrap}
+.coach-row .frog-wrap svg{width:clamp(86px,13vw,110px)}
+.bubble-small{font-size:1.12rem;max-width:420px}
+.action-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:720px}
+.nav-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+
+/* ===== 捉虫子游戏 ===== */
+.game-page{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 14px 40px}
+.game-frog{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.game-frog .frog-wrap svg{width:clamp(110px,18vw,150px)}
+.round-note{color:#fff;font-weight:800;font-size:1.05rem;text-shadow:0 1px 2px rgba(0,50,80,.4)}
+.tray{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;padding:8px 0 20px}
+.fly-btn{position:relative;width:clamp(84px,14vw,116px);aspect-ratio:1/1;border-radius:50%;border:5px solid #fff;background:#fff8dc;font-size:clamp(2rem,6vw,3rem);font-weight:900;color:#e8590c;box-shadow:0 8px 14px rgba(0,50,80,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.fly-btn .bug{font-size:1.6rem;line-height:1}
+.fly-btn:active{transform:translateY(3px)}
+.shake{animation:shake .45s ease}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+/* ===== 单词池塘 ===== */
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,200px));gap:20px;justify-content:center;padding:16px 20px 40px}
+.book-card{position:relative;background:#fff;border-radius:22px;border:none;padding:0;overflow:hidden;box-shadow:0 10px 20px rgba(0,60,90,.22);display:flex;flex-direction:column;align-items:stretch}
+.book-card:active{transform:translateY(4px)}
+.book-cover{height:104px;display:flex;align-items:center;justify-content:center;font-size:3.2rem}
+.book-cover .cover-word{font-size:1.9rem;margin-left:8px}
+.book-title{padding:10px 12px 2px;font-weight:900;font-size:1.15rem;color:#1d3d2f;text-align:center}
+.book-en{padding:0 12px 12px;font-size:.9rem;font-weight:700;color:#1c7ed6;text-align:center}
+.book-card .mini{position:absolute;top:8px;right:10px;font-size:1.5rem}
+.story-stage{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 16px 40px}
+.scene{width:min(92vw,520px);height:clamp(150px,26vh,230px);border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:clamp(3.2rem,9vw,5.2rem);border:none;box-shadow:0 12px 24px rgba(0,60,90,.22);letter-spacing:.08em}
+.scene:active{transform:translateY(3px)}
+.sentence{background:#fff;border-radius:22px;padding:16px 22px;font-size:clamp(1.35rem,4vw,1.8rem);font-weight:900;max-width:640px;width:100%;text-align:center;box-shadow:0 8px 18px rgba(0,60,90,.18);line-height:1.5}
+.sentence .hl{color:#1c7ed6;text-decoration:underline 4px #74c0fc}
+.zh-line{font-size:1.05rem;font-weight:700;color:#eef9ff;text-shadow:0 1px 3px rgba(0,60,90,.4);text-align:center;max-width:640px}
+.page-note{color:#fff;font-weight:800;font-size:1.02rem;text-shadow:0 1px 2px rgba(0,50,80,.4)}
+.word-card{background:#fff;border-radius:28px;padding:18px 30px;text-align:center;box-shadow:0 12px 28px rgba(0,60,90,.25);max-width:560px;width:100%}
+.word-emoji-big{font-size:clamp(4rem,11vw,6rem);line-height:1.15}
+.word-big{font-size:clamp(2rem,6vw,3rem);font-weight:900;color:#1c7ed6;text-transform:lowercase}
+.word-zh{font-size:1.2rem;color:#555;font-weight:700;margin-top:2px}
+.pic-btn{position:relative;width:clamp(88px,15vw,120px);aspect-ratio:1/1;border-radius:50%;border:5px solid #fff;background:#fff;font-size:clamp(2.6rem,7vw,3.6rem);box-shadow:0 8px 14px rgba(0,50,80,.3)}
+.pic-btn:active{transform:translateY(3px)}
+
+/* ===== 连线题 ===== */
+.match-wrap{position:relative;display:flex;gap:16px;justify-content:center;background:#fff;border-radius:26px;padding:18px 22px;box-shadow:0 10px 22px rgba(0,60,90,.2);max-width:640px;width:100%}
+.match-wrap svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.match-col{display:flex;flex-direction:column;justify-content:space-between;gap:8px;flex:1}
+.match-chip{border:3px solid #74c0fc;background:#e7f5ff;border-radius:999px;padding:9px 8px;font-weight:900;color:#1c7ed6;font-size:clamp(1.05rem,3vw,1.35rem);text-transform:lowercase;box-shadow:0 4px 8px rgba(0,60,90,.12)}
+.match-chip .chip-zh{font-size:.8em;color:#5f7d8c;font-weight:700;margin-left:6px}
+.match-chip.sel{background:#1c7ed6;color:#fff;border-color:#1c7ed6}
+.match-chip.sel .chip-zh{color:#dbeaff}
+.match-chip.done{border-color:#51cf66;background:#e6fcf5;opacity:.6}
+.match-pic{width:clamp(50px,8vw,72px);aspect-ratio:1/1;border-radius:50%;border:4px solid #fff;background:#fff;font-size:clamp(1.8rem,4.6vw,2.5rem);box-shadow:0 6px 12px rgba(0,50,80,.25);align-self:center}
+.match-pic:active{transform:translateY(2px)}
+.match-pic.done{border-color:#51cf66;background:#e6fcf5;opacity:.6}
+.word-card{cursor:pointer}
+
+/* ===== 弹窗 ===== */
+.overlay{position:fixed;inset:0;background:rgba(10,45,70,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.panel{background:#fff;border-radius:26px;padding:26px 30px;text-align:center;max-width:460px;width:100%;font-size:1.25rem;font-weight:700;line-height:1.6;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.panel .panel-frog{width:110px;height:auto;margin:0 auto 6px;display:block}
+.panel .small{font-size:1rem;color:#666;font-weight:600;margin-top:6px}
+.panel .en{color:#1c7ed6}
+.panel-btns{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+/* ===== 撒花 ===== */
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.confetti{position:absolute;top:-24px;width:12px;height:12px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+
+@media (max-width:560px){
+.page-title{font-size:1.05rem}
+.bubble{font-size:1.12rem}
+.btn{font-size:1.15rem;padding:12px 20px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button id="backBtn" class="icon-btn" hidden aria-label="返回">⬅️</button>
+    <div id="pageTitle" class="page-title">🐸 呱呱英语池塘</div>
+    <div id="starBox" class="star-box">⭐ <span id="starCount">0</span></div>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="fxLayer"></div>
+<script>
+'use strict';
+/* ================= 数据 ================= */
+var LETTERS=[
+ {l:'A',s:'ah',ipa:'/æ/',zh:'张大嘴“啊”',w:'apple',e:'🍎'},
+ {l:'B',s:'buh',ipa:'/b/',zh:'嘴唇弹开“波”',w:'ball',e:'⚽'},
+ {l:'C',s:'kuh',ipa:'/k/',zh:'喉咙里“克”',w:'cat',e:'🐱'},
+ {l:'D',s:'duh',ipa:'/d/',zh:'舌头弹“的”',w:'dog',e:'🐶'},
+ {l:'E',s:'eh',ipa:'/e/',zh:'短音“哎”',w:'egg',e:'🥚'},
+ {l:'F',s:'fff',ipa:'/f/',zh:'咬唇吹气“呋”',w:'frog',e:'🐸'},
+ {l:'G',s:'guh',ipa:'/g/',zh:'喉咙“格”',w:'grapes',e:'🍇'},
+ {l:'H',s:'huh',ipa:'/h/',zh:'轻轻哈气“哈”',w:'hat',e:'🎩'},
+ {l:'I',s:'ih',ipa:'/ɪ/',zh:'短音“衣”',w:'ice cream',e:'🍦'},
+ {l:'J',s:'juh',ipa:'/dʒ/',zh:'“接”的音',w:'juice',e:'🧃'},
+ {l:'K',s:'kuh',ipa:'/k/',zh:'喉咙里“克”',w:'kite',e:'🪁'},
+ {l:'L',s:'lll',ipa:'/l/',zh:'舌头抵上齿“了”',w:'lion',e:'🦁'},
+ {l:'M',s:'mmm',ipa:'/m/',zh:'闭嘴哼“姆”',w:'moon',e:'🌙'},
+ {l:'N',s:'nnn',ipa:'/n/',zh:'鼻音“嗯”',w:'nose',e:'👃'},
+ {l:'O',s:'ah',ipa:'/ɒ/',zh:'圆嘴“哦”',w:'orange',e:'🍊'},
+ {l:'P',s:'puh',ipa:'/p/',zh:'嘴唇弹开“泼”',w:'pig',e:'🐷'},
+ {l:'Q',s:'kwuh',ipa:'/kw/',zh:'“阔”的音',w:'queen',e:'👑'},
+ {l:'R',s:'ruh',ipa:'/r/',zh:'卷舌“若”',w:'rabbit',e:'🐰'},
+ {l:'S',s:'sss',ipa:'/s/',zh:'像小蛇“丝——”',w:'sun',e:'☀️'},
+ {l:'T',s:'tuh',ipa:'/t/',zh:'“特”的音',w:'tree',e:'🌳'},
+ {l:'U',s:'uh',ipa:'/ʌ/',zh:'短音“啊”',w:'umbrella',e:'☂️'},
+ {l:'V',s:'vvv',ipa:'/v/',zh:'咬唇嗡嗡“呜”',w:'violin',e:'🎻'},
+ {l:'W',s:'wuh',ipa:'/w/',zh:'圆唇“呜”',w:'watermelon',e:'🍉'},
+ {l:'X',s:'ks',ipa:'/ks/',zh:'“克斯”连读',w:'fox',e:'🦊'},
+ {l:'Y',s:'yuh',ipa:'/j/',zh:'“耶”的音',w:'yellow',e:'🟡'},
+ {l:'Z',s:'zzz',ipa:'/z/',zh:'像蜜蜂“兹——”',w:'zebra',e:'🦓'}
+];
+var WORD_STORIES=[
+ {id:'friends',icon:'🐸',c1:'#51cf66',title:'呱呱找朋友',en:'Froggy Finds Friends',
+  pages:[
+   {sc:'🐸🌿☀️',en:'Froggy wants friends. Let\u2019s go!',zh:'呱呱想找朋友，一起出发吧！',w:null},
+   {sc:'🐸🐱',en:'Hello, cat! The cat says meow~',zh:'你好小猫！小猫喵喵叫。',w:'cat'},
+   {sc:'🐸🐶',en:'Hello, dog! The dog says woof!',zh:'你好小狗！小狗汪汪叫。',w:'dog'},
+   {sc:'🐸🦆',en:'Hello, duck! The duck says quack!',zh:'你好鸭子！鸭子嘎嘎叫。',w:'duck'},
+   {sc:'🐸🐦',en:'Hello, bird! The bird says tweet!',zh:'你好小鸟！小鸟啾啾叫。',w:'bird'},
+   {sc:'🐸🐷',en:'Hello, pig! The pig says oink!',zh:'你好小猪！小猪呼噜叫。',w:'pig'},
+   {sc:'🐸🐰🎉',en:'Hello, rabbit! Hop hop hop! So many friends!',zh:'你好兔子！蹦蹦跳跳！好多朋友呀！',w:'rabbit'}
+  ],
+  words:[
+   {w:'cat',e:'🐱',zh:'小猫'},{w:'dog',e:'🐶',zh:'小狗'},{w:'duck',e:'🦆',zh:'鸭子'},
+   {w:'bird',e:'🐦',zh:'小鸟'},{w:'pig',e:'🐷',zh:'小猪'},{w:'rabbit',e:'🐰',zh:'兔子'}
+  ]},
+ {id:'picnic',icon:'🧺',c1:'#ffa94d',title:'呱呱的野餐',en:'Froggy\u2019s Picnic',
+  pages:[
+   {sc:'🐸🧺🌤️',en:'Froggy is hungry. Picnic time!',zh:'呱呱饿了，野餐时间到！',w:null},
+   {sc:'🐸🍎',en:'Look! An apple. Yummy!',zh:'看！一个苹果，真好吃！',w:'apple'},
+   {sc:'🐸🍌',en:'Look! A banana. Yummy!',zh:'看！一根香蕉，真好吃！',w:'banana'},
+   {sc:'🐸🍞',en:'Look! Bread. Yummy!',zh:'看！面包，真好吃！',w:'bread'},
+   {sc:'🐸🥛',en:'Look! Milk. Yummy!',zh:'看！牛奶，真好喝！',w:'milk'},
+   {sc:'🐸🥚',en:'Look! An egg. Yummy!',zh:'看！一个鸡蛋，真好吃！',w:'egg'},
+   {sc:'🐸🐟🎉',en:'Look! A fish. Yummy! What a picnic!',zh:'看！一条鱼！野餐太棒啦！',w:'fish'}
+  ],
+  words:[
+   {w:'apple',e:'🍎',zh:'苹果'},{w:'banana',e:'🍌',zh:'香蕉'},{w:'bread',e:'🍞',zh:'面包'},
+   {w:'milk',e:'🥛',zh:'牛奶'},{w:'egg',e:'🥚',zh:'鸡蛋'},{w:'fish',e:'🐟',zh:'鱼'}
+  ]},
+ {id:'rainbow',icon:'🌈',c1:'#4dabf7',title:'彩色的池塘',en:'Rainbow Pond',
+  pages:[
+   {sc:'🐸🌈',en:'Look! The rainbow pond is magic!',zh:'看！彩虹池塘会变魔术！',w:null},
+   {sc:'🐸❤️',en:'The pond is red today!',zh:'今天池塘是红色的！',w:'red'},
+   {sc:'🐸💙',en:'The pond is blue today!',zh:'今天池塘是蓝色的！',w:'blue'},
+   {sc:'🐸💚',en:'The pond is green today! Froggy loves green!',zh:'今天池塘是绿色的！呱呱最喜欢绿色啦！',w:'green'},
+   {sc:'🐸💛',en:'The pond is yellow today!',zh:'今天池塘是黄色的！',w:'yellow'},
+   {sc:'🐸🧡',en:'The pond is orange today!',zh:'今天池塘是橙色的！',w:'orange'},
+   {sc:'🐸💖🌈',en:'The pond is pink today! Hooray!',zh:'今天池塘是粉色的！太棒啦！',w:'pink'}
+  ],
+  words:[
+   {w:'red',e:'❤️',zh:'红色'},{w:'blue',e:'💙',zh:'蓝色'},{w:'green',e:'💚',zh:'绿色'},
+   {w:'yellow',e:'💛',zh:'黄色'},{w:'orange',e:'🧡',zh:'橙色'},{w:'pink',e:'💖',zh:'粉色'}
+  ]},
+ {id:'count',icon:'🔢',c1:'#9775fa',title:'呱呱数虫子',en:'Count with Froggy',
+  pages:[
+   {sc:'🐸🐛',en:'Froggy sees little bugs. Let\u2019s count!',zh:'呱呱看到小虫子，一起数一数！',w:null},
+   {sc:'🐛',en:'One little bug.',zh:'一条小虫子。',w:'one'},
+   {sc:'🐛🐛',en:'Two little bugs.',zh:'两条小虫子。',w:'two'},
+   {sc:'🐛🐛🐛',en:'Three little bugs.',zh:'三条小虫子。',w:'three'},
+   {sc:'🐛🐛🐛🐛',en:'Four little bugs.',zh:'四条小虫子。',w:'four'},
+   {sc:'🐛🐛🐛🐛🐛',en:'Five little bugs.',zh:'五条小虫子。',w:'five'},
+   {sc:'🐛🐛🐛🐛🐛🐛🐸',en:'Six little bugs! Lunch time!',zh:'六条小虫子！开饭啦！',w:'six'}
+  ],
+  words:[
+   {w:'one',e:'1️⃣',zh:'一'},{w:'two',e:'2️⃣',zh:'二'},{w:'three',e:'3️⃣',zh:'三'},
+   {w:'four',e:'4️⃣',zh:'四'},{w:'five',e:'5️⃣',zh:'五'},{w:'six',e:'6️⃣',zh:'六'}
+  ]},
+ {id:'body',icon:'🐸',c1:'#f783ac',title:'呱呱的小身体',en:'Froggy\u2019s Body',
+  pages:[
+   {sc:'🐸🪞✨',en:'Froggy looks in the water. What a body!',zh:'呱呱照照水面，瞧瞧自己的小身体！',w:null},
+   {sc:'🐸👀',en:'I see with my eyes!',zh:'我用眼睛看东西！',w:'eyes'},
+   {sc:'🐸👂',en:'I hear with my ears!',zh:'我用耳朵听声音！',w:'ears'},
+   {sc:'🐸👃',en:'I smell with my nose!',zh:'我用鼻子闻味道！',w:'nose'},
+   {sc:'🐸👄',en:'I eat with my mouth! Yummy!',zh:'我用嘴巴吃东西，真好吃！',w:'mouth'},
+   {sc:'🐸🙌',en:'I clap with my hands! Clap clap!',zh:'我用小手拍一拍！',w:'hands'},
+   {sc:'🐸🦶🎉',en:'I jump with my feet! Ribbit!',zh:'我用小脚跳一跳！呱！',w:'feet'}
+  ],
+  words:[
+   {w:'eyes',e:'👀',zh:'眼睛'},{w:'ears',e:'👂',zh:'耳朵'},{w:'nose',e:'👃',zh:'鼻子'},
+   {w:'mouth',e:'👄',zh:'嘴巴'},{w:'hands',e:'🙌',zh:'小手'},{w:'feet',e:'🦶',zh:'小脚'}
+  ]},
+ {id:'family',icon:'🏡',c1:'#22b8cf',title:'呱呱的家',en:'Froggy\u2019s Family',
+  pages:[
+   {sc:'🐸🏡',en:'Froggy goes home. Look at my family!',zh:'呱呱回家啦，看看我的家人！',w:null},
+   {sc:'👩🐸',en:'This is my mommy. I love mommy!',zh:'这是我的妈妈，我爱妈妈！',w:'mommy'},
+   {sc:'👨🐸',en:'This is my daddy. I love daddy!',zh:'这是我的爸爸，我爱爸爸！',w:'daddy'},
+   {sc:'👵🐸',en:'This is my grandma.',zh:'这是我的奶奶（外婆）。',w:'grandma'},
+   {sc:'👴🐸',en:'This is my grandpa.',zh:'这是我的爷爷（外公）。',w:'grandpa'},
+   {sc:'👶🐸',en:'This is my baby brother.',zh:'这是我的小弟弟。',w:'baby'},
+   {sc:'🐸❤️🏡',en:'We are a happy family!',zh:'我们是快乐的一家人！',w:'family'}
+  ],
+  words:[
+   {w:'mommy',e:'👩',zh:'妈妈'},{w:'daddy',e:'👨',zh:'爸爸'},{w:'grandma',e:'👵',zh:'奶奶'},
+   {w:'grandpa',e:'👴',zh:'爷爷'},{w:'baby',e:'👶',zh:'宝宝'},{w:'family',e:'👨‍👩‍👧‍👦',zh:'家人'}
+  ]}
+];
+var MODULES=[
+ {id:'letters',icon:'🔤',name:'字母荷叶',en:'ABC Lily Pads'},
+ {id:'words',icon:'🍎',name:'单词池塘',en:'Word Pond'},
+ {id:'songs',icon:'🎵',name:'儿歌舞台',en:'Song Stage'},
+ {id:'talk',icon:'💬',name:'对话森林',en:'Talk Forest'}
+];
+var PRAISE_EN=['Great job!','Wonderful!','Super!','Amazing!','You did it!','Awesome!'];
+var FROG_LINES=['呱呱！Ribbit ribbit!','呱！I love you! 呱呱喜欢你！','呱！Let’s jump! 一起跳！','呱！You are my best friend!'];
+
+/* ================= 工具 ================= */
+function $(q,el){return (el||document).querySelector(q);}
+function $$(q,el){return Array.prototype.slice.call((el||document).querySelectorAll(q));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ================= 进度 ================= */
+var KEY='froggy_pond_v1';
+function loadProg(){
+ try{var p=JSON.parse(localStorage.getItem(KEY));if(p&&typeof p.stars==='number')return p;}catch(e){}
+ return {stars:0,learned:{},read:{},story:{},wordsRead:{},bigDone:0};
+}
+var prog=loadProg();
+function saveProg(){try{localStorage.setItem(KEY,JSON.stringify(prog));}catch(e){}}
+
+/* ================= 音效 ================= */
+var AC=null;
+function ac(){
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+ if(AC&&AC.state==='suspended'){try{AC.resume();}catch(e){}}
+ return AC;
+}
+function tone(f1,f2,dur,type,vol,delay){
+ var a=ac();if(!a)return;
+ type=type||'sine';vol=(vol==null)?0.2:vol;delay=delay||0;
+ var o=a.createOscillator(),g=a.createGain();var t=a.currentTime+delay;
+ o.type=type;o.frequency.setValueAtTime(Math.max(f1,1),t);o.frequency.exponentialRampToValueAtTime(Math.max(f2,1),t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.05);
+}
+var sfx={
+ ding:function(){tone(880,880,.12,'sine',.18);tone(1318,1318,.28,'sine',.18,.12);},
+ tada:function(){[523,659,784,1047].forEach(function(f,i){tone(f,f,.2,'triangle',.2,i*0.09);});},
+ wrong:function(){tone(300,140,.3,'square',.1);},
+ pop:function(){tone(520,120,.12,'sine',.22);},
+ ribbit:function(){tone(150,88,.22,'sawtooth',.14);tone(170,96,.2,'sawtooth',.11,.28);}
+};
+
+/* ================= 发音 TTS ================= */
+var voiceEN=null;
+function pickVoice(){
+ if(!('speechSynthesis' in window))return;
+ var vs=speechSynthesis.getVoices();
+ voiceEN=vs.find(function(v){return /en[-_]us/i.test(v.lang)&&/natural|neural|jenny|aria|zira|guy|online/i.test(v.name);})
+       ||vs.find(function(v){return /en[-_]us/i.test(v.lang);})
+       ||vs.find(function(v){return /^en/i.test(v.lang);})||null;
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+var speakEpoch=0;
+function stopSpeak(){speakEpoch++;if('speechSynthesis' in window){try{speechSynthesis.cancel();}catch(e){}}}
+function speakQueue(items){
+ if(!('speechSynthesis' in window))return;
+ stopSpeak();
+ var myEpoch=speakEpoch;
+ var i=0;
+ setTimeout(function next(){
+  if(myEpoch!==speakEpoch)return;
+  if(i>=items.length)return;
+  var it=items[i++];
+  var gap=(it.gap==null)?200:it.gap;
+  var moved=false;
+  function chain(){if(moved||myEpoch!==speakEpoch)return;moved=true;setTimeout(next,gap);}
+  function attempt(tries){
+   if(myEpoch!==speakEpoch)return;
+   var u=new SpeechSynthesisUtterance(it.t);
+   if(voiceEN)u.voice=voiceEN;
+   u.lang='en-US';u.rate=it.rate||0.82;u.pitch=it.pitch||1.05;
+   var started=false;
+   u.onstart=function(){started=true;};
+   u.onend=chain;u.onerror=chain;
+   window.__utt=u;
+   try{speechSynthesis.speak(u);}catch(e){chain();return;}
+   setTimeout(function(){
+    if(moved||myEpoch!==speakEpoch)return;
+    if(started||speechSynthesis.speaking||speechSynthesis.pending)return;
+    if(tries<2)setTimeout(function(){attempt(tries+1);},240);
+    else chain();
+   },820);
+  }
+  attempt(0);
+ },150);
+}
+function sayLetter(L){speakQueue([{t:L.l,gap:260},{t:L.s,gap:340},{t:L.w,gap:0}]);}
+
+/* ================= 语音识别（跟读） ================= */
+var SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+var listening=false;
+function startListen(target,onDone){
+ if(!SRClass){listening=false;onDone({ok:false});return;}
+ stopSpeak();
+ try{
+  var rec=new SRClass();rec.lang='en-US';rec.maxAlternatives=6;rec.interimResults=false;
+  var done=false;
+  var timer=setTimeout(function(){fin({ok:false});},6500);
+  function fin(r){
+   if(done)return;done=true;clearTimeout(timer);
+   try{rec.stop();}catch(e){}
+   listening=false;onDone(r);
+  }
+  rec.onresult=function(e){
+   var alts=[];for(var k=0;k<e.results[0].length;k++)alts.push(e.results[0][k].transcript.toLowerCase());
+   var tgt=target.l.toLowerCase();var tw=target.w.toLowerCase();
+   var strong=alts.some(function(t){return t.indexOf(tw)>=0||t.split(/\s+/).indexOf(tgt)>=0;});
+   fin({ok:true,strong:strong});
+  };
+  rec.onerror=function(){fin({ok:false});};
+  rec.onend=function(){fin({ok:false});};
+  rec.start();listening=true;
+ }catch(e){listening=false;onDone({ok:false});}
+}
+
+/* ================= 青蛙 SVG ================= */
+function frogSVG(){
+ return '<svg viewBox="0 0 200 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="小青蛙呱呱">'
+ +'<ellipse cx="52" cy="146" rx="26" ry="13" fill="#3e9b2f"/>'
+ +'<ellipse cx="148" cy="146" rx="26" ry="13" fill="#3e9b2f"/>'
+ +'<ellipse cx="100" cy="106" rx="70" ry="52" fill="#58c12e"/>'
+ +'<ellipse cx="100" cy="122" rx="45" ry="28" fill="#cdeea0"/>'
+ +'<circle cx="66" cy="50" r="26" fill="#58c12e"/>'
+ +'<circle cx="134" cy="50" r="26" fill="#58c12e"/>'
+ +'<circle cx="66" cy="46" r="17" fill="#fff"/>'
+ +'<circle cx="134" cy="46" r="17" fill="#fff"/>'
+ +'<circle cx="70" cy="48" r="8.5" fill="#22302a"/>'
+ +'<circle cx="130" cy="48" r="8.5" fill="#22302a"/>'
+ +'<circle cx="73" cy="44" r="3" fill="#fff"/>'
+ +'<circle cx="133" cy="44" r="3" fill="#fff"/>'
+ +'<circle cx="46" cy="86" r="9" fill="#ff9d9d" opacity=".75"/>'
+ +'<circle cx="154" cy="86" r="9" fill="#ff9d9d" opacity=".75"/>'
+ +'<circle cx="91" cy="74" r="3" fill="#2c6b1f"/>'
+ +'<circle cx="109" cy="74" r="3" fill="#2c6b1f"/>'
+ +'<path d="M62 94 Q100 120 138 94" stroke="#2c6b1f" stroke-width="5" fill="none" stroke-linecap="round"/>'
+ +'</svg>';
+}
+
+/* ================= 视图路由 ================= */
+var view='home';
+var currentI=0;
+var game=null;
+var storyI=0;
+var storyPage=0;
+var wordI=0;
+var wGame=null;
+var matchState=null;
+function mainEl(){return document.getElementById('main');}
+function setTitle(t){document.getElementById('pageTitle').textContent=t;}
+function updateStars(pulseIt){
+ var el=document.getElementById('starCount');
+ el.textContent=prog.stars;
+ if(pulseIt){var box=document.getElementById('starBox');box.classList.remove('pulse');void box.offsetWidth;box.classList.add('pulse');}
+}
+function updateTop(){
+ document.getElementById('backBtn').hidden=(view==='home');
+ if(view==='home')setTitle('🐸 呱呱英语池塘');
+ else if(view==='letters')setTitle('🔤 字母荷叶 · ABC');
+ else if(view==='letter')setTitle('学字母：'+LETTERS[currentI].l);
+ else if(view==='game')setTitle('🪰 喂呱呱捉虫子');
+ else if(view==='wordHome')setTitle('🍎 单词池塘 · Words');
+ else if(view==='story')setTitle('📖 '+WORD_STORIES[storyI].title);
+ else if(view==='wordReview')setTitle('复习单词 · '+WORD_STORIES[storyI].title);
+ else if(view==='wordGame')setTitle('🔎 帮呱呱找一找');
+}
+function show(v,arg){
+ stopSpeak();
+ view=v;
+ if(v==='letter')currentI=arg;
+ if(v==='story'){storyI=arg;storyPage=0;matchState=null;}
+ if(v==='wordReview'){storyI=arg;wordI=0;}
+ if(v==='wordGame')storyI=arg;
+ if(v!=='game')game=null;
+ if(v!=='wordGame')wGame=null;
+ render();
+ if(view==='letter')sayLetter(LETTERS[currentI]);
+ if(view==='story')sayStoryPage(WORD_STORIES[storyI],WORD_STORIES[storyI].pages[storyPage]);
+ if(view==='wordReview')sayWord(WORD_STORIES[storyI].words[wordI]);
+ window.scrollTo(0,0);
+}
+function render(){
+ updateTop();
+ var m=mainEl();
+ if(view==='home')m.innerHTML=tplHome();
+ else if(view==='letters')m.innerHTML=tplLetters();
+ else if(view==='letter')m.innerHTML=tplLetter();
+ else if(view==='game')m.innerHTML=tplGame();
+ else if(view==='wordHome')m.innerHTML=tplWordHome();
+ else if(view==='story')m.innerHTML=tplStory();
+ else if(view==='wordReview')m.innerHTML=tplWordReview();
+ else if(view==='wordGame')m.innerHTML=tplWordGame();
+ bindView();
+}
+
+/* ================= 模板 ================= */
+function tplHome(){
+ var cards=MODULES.map(function(mo){
+  var soon=(mo.id!=='letters'&&mo.id!=='words');
+  return '<button class="module-card'+(soon?' soon':'')+'" data-mod="'+mo.id+'">'
+   +'<span class="mc-icon">'+mo.icon+'</span>'
+   +'<span class="mc-name">'+mo.name+'</span>'
+   +'<span class="mc-en">'+mo.en+'</span>'
+   +(soon?'<span class="soon-badge">装修中</span>':'')
+   +'</button>';
+ }).join('');
+ return '<section class="view bg-home">'
+  +'<div class="sky"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div></div>'
+  +'<div class="hero">'
+  +'<div class="bubble" id="heroBubble">呱！我是小青蛙<span class="en"> Froggy </span>！跟我一起学英语吧！</div>'
+  +'<div class="frog-wrap" id="frogHero">'+frogSVG()+'</div>'
+  +'</div>'
+  +'<div class="story-line">呱呱的冒险：跳过字母荷叶 → 读故事采单词 → 唱儿歌 → 学说英语 → 到达彩虹池塘 🌈</div>'
+  +'<div class="cards">'+cards+'</div>'
+  +'</section>';
+}
+function tplLetters(){
+ var learnedN=LETTERS.filter(function(L){return prog.learned[L.l];}).length;
+ var pads=LETTERS.map(function(L,i){
+  return '<button class="pad" data-i="'+i+'" aria-label="字母 '+L.l+'">'+L.l
+   +(prog.learned[L.l]?'<span class="mini">🐸</span>':'')+'</button>';
+ }).join('');
+ return '<section class="view bg-water">'
+  +'<div class="page-head"><span class="progress-note">🐸 呱呱已经跳过 '+learnedN+' / 26 片荷叶！</span>'
+  +'<button class="btn btn-small btn-audio" id="gameBtn">🪰 喂呱呱捉虫子</button></div>'
+  +'<div class="pads">'+pads+'</div>'
+  +'</section>';
+}
+function tplLetter(){
+ var L=LETTERS[currentI];
+ var learned=!!prog.learned[L.l];
+ return '<section class="view bg-water"><div class="letter-page">'
+  +'<div class="letter-card">'
+  +'<div class="big-letter">'+L.l+' <span class="lower">'+L.l.toLowerCase()+'</span></div>'
+  +'<div class="word-row"><span class="word-emoji">'+L.e+'</span><span class="word-en">'+L.w+'</span></div>'
+  +'<div class="ipa-line">'+L.ipa+' · '+L.zh+'（这里是读给爸爸妈妈听的小提示）</div>'
+  +'</div>'
+  +'<div class="coach-row">'
+  +'<div class="frog-wrap" id="frogCoach">'+frogSVG()+'</div>'
+  +'<div class="bubble bubble-small bubble-side" id="coachBubble">先点 🔊 听一听，再跟着读！</div>'
+  +'</div>'
+  +'<div class="action-row">'
+  +'<button class="btn btn-audio" id="replayBtn">🔊 再听一遍</button>'
+  +(SRClass?'<button class="btn btn-mic" id="micBtn">🎤 跟我读</button>':'')
+  +'<button class="btn btn-ok" id="readOkBtn">✔️ 我会读啦</button>'
+  +'<button class="btn btn-nav btn-small" id="feedBtn">🪰 喂呱呱</button>'
+  +'</div>'
+  +'<div class="nav-row">'
+  +'<button class="btn btn-nav" id="prevBtn">⬅️ 上一个</button>'
+  +'<button class="btn btn-ok" id="learnBtn">'+(learned?'下一个 ➡️':'学会了！⭐➡️')+'</button>'
+  +'</div>'
+  +'</div></section>';
+}
+function tplGame(){
+ if(!game)return '';
+ var L=LETTERS[game.targets[game.idx]];
+ var opts=game.roundOpts[game.idx];
+ var tray=opts.map(function(li){
+  return '<button class="fly-btn" data-l="'+LETTERS[li].l+'" aria-label="字母 '+LETTERS[li].l+'"><span>'+LETTERS[li].l+'</span><span class="bug">🐛</span></button>';
+ }).join('');
+ return '<section class="view bg-water"><div class="game-page">'
+  +'<div class="round-note">第 '+(game.idx+1)+' / '+game.targets.length+' 条虫子</div>'
+  +'<div class="game-frog">'
+  +'<div class="frog-wrap" id="frogGame">'+frogSVG()+'</div>'
+  +'<div class="bubble bubble-small" id="gameBubble">呱呱饿了！它在说：<br><span class="en">'+L.ipa+' … '+L.ipa+' …</span> 给我 <span class="en">'+L.l+'</span> 的虫子！</div>'
+  +'</div>'
+  +'<button class="btn btn-small btn-audio" id="hearAgainBtn">🔊 再听一遍</button>'
+  +'<div class="tray">'+tray+'</div>'
+  +'</div></section>';
+}
+
+/* ================= 事件绑定 ================= */
+function bindView(){
+ var m=mainEl();
+ $('#backBtn').onclick=function(){
+  if(view==='letter'||view==='game')show('letters');
+  else if(view==='story'||view==='wordReview'||view==='wordGame')show('wordHome');
+  else show('home');
+ };
+ if(view==='home'){
+  $$('.module-card',m).forEach(function(c){
+   c.onclick=function(){
+    var mid=c.getAttribute('data-mod');
+    if(mid==='letters')show('letters');
+    else if(mid==='words')show('wordHome');
+    else toastSoon();
+   };
+  });
+  var fh=$('#frogHero',m);if(fh)fh.onclick=frogFun;
+ }
+ else if(view==='letters'){
+  $$('.pad',m).forEach(function(p){p.onclick=function(){show('letter',parseInt(p.getAttribute('data-i'),10));};});
+  var g=$('#gameBtn',m);if(g)g.onclick=function(){startGame(null);};
+ }
+ else if(view==='letter'){
+  var L=LETTERS[currentI];
+  $('#replayBtn',m).onclick=function(){sfx.ding();sayLetter(L);};
+  var mic=$('#micBtn',m);if(mic)mic.onclick=function(){doListen(L,mic);};
+  $('#readOkBtn',m).onclick=function(){markRead(L.l);coachSay('呱！真棒！'+pick(PRAISE_EN));};
+  $('#feedBtn',m).onclick=function(){startGame(currentI);};
+  $('#prevBtn',m).onclick=function(){if(currentI>0)show('letter',currentI-1);};
+  $('#learnBtn',m).onclick=function(){markLearned(L.l);if(currentI<25)show('letter',currentI+1);else show('letters');};
+  var fc=$('#frogCoach',m);if(fc)fc.onclick=function(){sfx.ribbit();};
+ }
+ else if(view==='wordHome'){
+  $$('.book-card',m).forEach(function(b){b.onclick=function(){show('story',parseInt(b.getAttribute('data-si'),10));};});
+ }
+ else if(view==='story'){
+  var st=WORD_STORIES[storyI];
+  var pg=st.pages[storyPage];
+  if(storyPage===st.pages.length){
+   $('#storyNextBtn',m).onclick=function(){show('wordReview',storyI);};
+   $$('.match-chip',m).forEach(function(c){
+    c.onclick=function(){
+     var w=c.getAttribute('data-w');
+     sfx.pop();
+     speakQueue([{t:w,gap:340},{t:w,gap:0}]);
+     if(c.classList.contains('done'))return;
+     $$('.match-chip',m).forEach(function(o){o.classList.remove('sel');});
+     matchState.sel=w;c.classList.add('sel');
+    };
+   });
+   $$('.match-pic',m).forEach(function(pc){
+    pc.onclick=function(){
+     var w=pc.getAttribute('data-w');
+     sfx.pop();
+     speakQueue([{t:w,gap:0}]);
+     if(!matchState.sel||pc.classList.contains('done'))return;
+     if(w===matchState.sel){
+      var chip=$$('.match-chip',m).filter(function(o){return o.getAttribute('data-w')===w;})[0];
+      drawMatchLine(chip,pc);
+      pc.classList.add('done');chip.classList.remove('sel');chip.classList.add('done');
+      matchState.done.push(w);matchState.sel=null;
+      sfx.ding();
+      if(matchState.done.length===st.words.length){sfx.tada();confetti(30);speakQueue([{t:'Amazing! All matched!',gap:0}]);}
+     }else{
+      sfx.wrong();
+      pc.classList.remove('shake');void pc.offsetWidth;pc.classList.add('shake');
+      matchState.sel=null;
+      $$('.match-chip',m).forEach(function(o){o.classList.remove('sel');});
+     }
+    };
+   });
+  }else{
+   $('#sceneBtn',m).onclick=function(){
+    if(pg.w){sfx.ding();speakQueue([{t:pg.w,gap:320},{t:pg.w,gap:0}]);}else{sfx.ribbit();}
+   };
+   $('#storyReplayBtn',m).onclick=function(){sfx.ding();sayStoryPage(st,pg);};
+   var sp=$('#storyPrevBtn',m);
+   if(sp)sp.onclick=function(){storyPage--;render();sayStoryPage(st,st.pages[storyPage]);};
+   var sh=$('#storyHomeBtn',m);
+   if(sh)sh.onclick=function(){show('wordHome');};
+   $('#storyNextBtn',m).onclick=function(){
+    if(storyPage<st.pages.length){storyPage++;render();if(storyPage===st.pages.length)matchIntroSpeak();else sayStoryPage(st,st.pages[storyPage]);}
+    else show('wordReview',storyI);
+   };
+  }
+ }
+ else if(view==='wordReview'){
+  var stW=WORD_STORIES[storyI];
+  var W=stW.words[wordI];
+  $('#wReplayBtn',m).onclick=function(){sfx.ding();sayWord(W);};
+  var wcard=$('#wordCard',m);
+  if(wcard)wcard.onclick=function(){sfx.pop();sayWord(W);};
+  var wMic=$('#wMicBtn',m);
+  if(wMic)wMic.onclick=function(){doListen({l:W.w,w:W.w},wMic,function(){markWordRead(W.w);});};
+  $('#wOkBtn',m).onclick=function(){markWordRead(W.w);coachSayW('呱！真棒！'+pick(PRAISE_EN));};
+  $('#wPrevBtn',m).onclick=function(){if(wordI>0){wordI--;render();sayWord(stW.words[wordI]);}};
+  $('#wNextBtn',m).onclick=function(){
+   if(wordI<stW.words.length-1){wordI++;render();sayWord(stW.words[wordI]);}
+   else{
+    markStoryDone(stW.id);
+    showPanel('<div class="panel-frog">'+frogSVG()+'</div>🎉 《'+stW.title+'》学完啦！<br>呱呱学会了 '+stW.words.length+' 个新单词！'
+     +'<div class="panel-btns"><button class="btn btn-ok" id="pGameBtn">🪰 和呱呱玩游戏</button>'
+     +'<button class="btn btn-audio" id="pAgainBtn">📖 再读一遍</button>'
+     +'<button class="btn btn-nav" id="pHomeBtn">🏠 回单词池塘</button></div>');
+    $('#pGameBtn').onclick=function(){closePanel();startWordGame();};
+    $('#pAgainBtn').onclick=function(){closePanel();show('story',storyI);};
+    $('#pHomeBtn').onclick=function(){closePanel();show('wordHome');};
+   }
+  };
+  var fw=$('#frogCoachW',m);if(fw)fw.onclick=function(){sfx.ribbit();};
+ }
+ else if(view==='wordGame'){
+  $$('.pic-btn',m).forEach(function(b){b.onclick=function(){tapPic(b);};});
+  var wh=$('#wHearBtn',m);if(wh)wh.onclick=speakWordCurrent;
+ }
+ else if(view==='game'){
+  $$('.fly-btn',m).forEach(function(b){b.onclick=function(){tapFly(b);};});
+  var h=$('#hearAgainBtn',m);
+  if(h)h.onclick=function(){
+   var Lt=LETTERS[game.targets[game.idx]];
+   speakQueue([{t:Lt.s,gap:300},{t:Lt.s,gap:300},{t:'Find '+Lt.l+'!'}]);
+  };
+ }
+}
+
+/* ================= 交互逻辑 ================= */
+var frogTimer=null;
+function frogFun(){
+ var b=document.getElementById('heroBubble');var f=document.getElementById('frogHero');
+ if(!f)return;
+ sfx.ribbit();
+ f.classList.remove('hop');void f.offsetWidth;f.classList.add('hop');
+ if(b){
+  b.innerHTML='<span class="en">'+pick(PRAISE_EN)+'</span> '+pick(FROG_LINES);
+  clearTimeout(frogTimer);
+  frogTimer=setTimeout(function(){b.innerHTML='呱！我是小青蛙<span class="en"> Froggy </span>！跟我一起学英语吧！';},3200);
+ }
+}
+function coachSay(msg){var b=document.getElementById('coachBubble');if(b)b.innerHTML=msg;}
+function addStar(n){
+ prog.stars+=n;saveProg();updateStars(true);
+ if(view==='letters')render();
+}
+function markRead(l){
+ if(!prog.read[l]){prog.read[l]=1;addStar(1);}
+ sfx.ding();confetti(14);saveProg();
+}
+function markLearned(l){
+ var isNew=!prog.learned[l];
+ if(isNew){prog.learned[l]=1;addStar(1);sfx.tada();confetti(26);}
+ saveProg();
+ var n=LETTERS.filter(function(x){return prog.learned[x.l];}).length;
+ if(n>=26&&!prog.bigDone){prog.bigDone=1;saveProg();setTimeout(celebrate,500);}
+}
+function doListen(L,mic,onRead){
+ if(listening)return;
+ listening=true;
+ var readFn=onRead||function(){markRead(L.l);};
+ mic.classList.add('listening');mic.textContent='🎙️ 呱呱在听…';
+ startListen(L,function(res){
+  mic.classList.remove('listening');mic.textContent='🎤 跟我读';
+  if(res.ok){
+   readFn();
+   if(res.strong){
+    coachSay('🎉 太棒了！呱呱听到你说 <b>'+L.l+'</b> 了！'+pick(PRAISE_EN));
+    speakQueue([{t:pick(PRAISE_EN)}]);
+   }else{
+    coachSay('呱！听到啦，继续加油！'+pick(PRAISE_EN));
+    speakQueue([{t:'Good try!'}]);
+   }
+  }else{
+   coachSay('呱？没听清…再点 🎤 试试，或者点绿色的 ✔️ 按钮！');
+  }
+ });
+}
+function celebrate(){
+ sfx.tada();confetti(60);
+ showPanel('<div class="panel-frog">'+frogSVG()+'</div>🌈 哇！呱呱跳完了全部 26 片字母荷叶，到达彩虹池塘啦！<br>你是英语小明星！'
+  +'<div class="small">（还可以继续玩“喂呱呱捉虫子”复习哦）</div>'
+  +'<div class="panel-btns"><button class="btn btn-ok" data-close="1">太棒了！呱！</button></div>');
+}
+function showPanel(html){
+ closePanel();
+ var o=document.createElement('div');o.className='overlay';o.id='panelOverlay';
+ o.innerHTML='<div class="panel">'+html+'</div>';
+ document.body.appendChild(o);
+ $$('[data-close]',o).forEach(function(b){b.onclick=closePanel;});
+}
+function closePanel(){var o=document.getElementById('panelOverlay');if(o)o.remove();}
+function toastSoon(){
+ showPanel('<div class="panel-frog">'+frogSVG()+'</div>呱！这片荷叶还在装修中…'
+  +'<div class="small">儿歌舞台、对话森林马上就来！先和呱呱去学字母、读故事吧！</div>'
+  +'<div class="panel-btns"><button class="btn btn-audio" data-close="1">好的，呱！</button></div>');
+}
+
+/* ================= 单词池塘 ================= */
+function storyDone(id){return !!(prog.story&&prog.story[id]);}
+function hlWord(s,w){
+ if(!w)return s;
+ var i=s.toLowerCase().indexOf(w.toLowerCase());
+ if(i<0)return s;
+ return s.slice(0,i)+'<span class="hl">'+s.slice(i,i+w.length)+'</span>'+s.slice(i+w.length);
+}
+function tplWordHome(){
+ var doneN=WORD_STORIES.filter(function(s){return storyDone(s.id);}).length;
+ var books=WORD_STORIES.map(function(s,i){
+  return '<button class="book-card" data-si="'+i+'">'
+   +'<span class="book-cover" style="background:linear-gradient(160deg,'+s.c1+',#2a6b4f)">'
+   +s.icon+'<span class="cover-word">'+s.words[0].e+'</span></span>'
+   +'<span class="book-title">《'+s.title+'》</span>'
+   +'<span class="book-en">'+s.en+'</span>'
+   +(storyDone(s.id)?'<span class="mini">🐸</span>':'')
+   +'</button>';
+ }).join('');
+ return '<section class="view bg-water">'
+  +'<div class="page-head"><span class="progress-note">🐸 呱呱读完了 '+doneN+' / '+WORD_STORIES.length+' 个故事！</span></div>'
+  +'<div class="books">'+books+'</div>'
+  +'</section>';
+}
+function tplStory(){
+ var s=WORD_STORIES[storyI];
+ if(storyPage===s.pages.length)return tplMatch(s);
+ var p=s.pages[storyPage];
+ var isLast=(storyPage===s.pages.length-1);
+ return '<section class="view bg-water"><div class="story-stage">'
+  +'<div class="page-note">📖 第 '+(storyPage+1)+' / '+s.pages.length+' 页</div>'
+  +'<button class="scene" id="sceneBtn" style="background:linear-gradient(160deg,'+s.c1+',#0b7285)" aria-label="点一点再听一次">'+p.sc+'</button>'
+  +'<div class="sentence" id="sentenceBox">'+hlWord(p.en,p.w)+'</div>'
+  +'<div class="zh-line">'+p.zh+'</div>'
+  +'<div class="action-row">'
+  +(storyPage>0?'<button class="btn btn-nav" id="storyPrevBtn">⬅️ 上一页</button>':'<button class="btn btn-nav" id="storyHomeBtn">🏠 回书架</button>')
+  +'<button class="btn btn-audio" id="storyReplayBtn">🔊 再听一遍</button>'
+  +'<button class="btn btn-ok" id="storyNextBtn">'+(isLast?'🧩 去连线 ➡️':'下一页 ➡️')+'</button>'
+  +'</div>'
+  +'</div></section>';
+}
+var MATCH_COLORS=['#ff6b6b','#f59f00','#1c7ed6','#40c057','#9775fa','#f783ac'];
+function tplMatch(s){
+ if(!matchState||matchState.story!==storyI){
+  matchState={story:storyI,sel:null,done:[],pics:shuffle(s.words.map(function(_,i){return i;}))};
+ }
+ var chips=s.words.map(function(W){
+  var done=(matchState.done.indexOf(W.w)>=0)?' done':'';
+  return '<button class="match-chip'+done+'" data-w="'+W.w+'">'+W.w+'<span class="chip-zh">'+W.zh+'</span></button>';
+ }).join('');
+ var pics=matchState.pics.map(function(i){
+  var done=(matchState.done.indexOf(s.words[i].w)>=0)?' done':'';
+  return '<button class="match-pic'+done+'" data-w="'+s.words[i].w+'">'+s.words[i].e+'</button>';
+ }).join('');
+ return '<section class="view bg-water"><div class="story-stage">'
+  +'<div class="page-note">🧩 连线题：点单词，再点它的图片</div>'
+  +'<div class="match-wrap" id="matchWrap">'
+  +'<svg id="matchLines"></svg>'
+  +'<div class="match-col">'+chips+'</div>'
+  +'<div class="match-col">'+pics+'</div>'
+  +'</div>'
+  +'<div class="action-row">'
+  +'<button class="btn btn-ok" id="storyNextBtn">去复习单词 ➡️</button>'
+  +'</div>'
+  +'</div></section>';
+}
+function matchIntroSpeak(){speakQueue([{t:'Time to match!',gap:380},{t:'Tap a word, then tap the picture!'}]);}
+function drawMatchLine(chip,pic){
+ var wrap=document.getElementById('matchWrap');
+ var svg=document.getElementById('matchLines');
+ if(!wrap||!svg||!chip||!pic)return;
+ var wr=wrap.getBoundingClientRect();
+ var cr=chip.getBoundingClientRect(),pr=pic.getBoundingClientRect();
+ var x1=cr.right-wr.left,y1=cr.top+cr.height/2-wr.top;
+ var x2=pr.left-wr.left,y2=pr.top+pr.height/2-wr.top;
+ svg.setAttribute('width',wr.width);
+ svg.setAttribute('height',wr.height);
+ var path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ path.setAttribute('d','M '+x1+' '+y1+' C '+((x1+x2)/2)+' '+y1+', '+((x1+x2)/2)+' '+y2+', '+x2+' '+y2);
+ path.setAttribute('stroke',pick(MATCH_COLORS));
+ path.setAttribute('stroke-width','6');
+ path.setAttribute('fill','none');
+ path.setAttribute('stroke-linecap','round');
+ svg.appendChild(path);
+}
+function tplWordReview(){
+ var s=WORD_STORIES[storyI];
+ var W=s.words[wordI];
+ var isLast=(wordI===s.words.length-1);
+ return '<section class="view bg-water"><div class="letter-page">'
+  +'<div class="page-note">🍎 第 '+(wordI+1)+' / '+s.words.length+' 个单词</div>'
+  +'<div class="word-card" id="wordCard">'
+  +'<div class="word-emoji-big">'+W.e+'</div>'
+  +'<div class="word-big">'+W.w+'</div>'
+  +'<div class="word-zh">'+W.zh+'</div>'
+  +'</div>'
+  +'<div class="coach-row">'
+  +'<div class="frog-wrap" id="frogCoachW">'+frogSVG()+'</div>'
+  +'<div class="bubble bubble-small bubble-side" id="coachBubbleW">先点 🔊 听一听，再跟着读！</div>'
+  +'</div>'
+  +'<div class="action-row">'
+  +'<button class="btn btn-audio" id="wReplayBtn">🔊 再听一遍</button>'
+  +(SRClass?'<button class="btn btn-mic" id="wMicBtn">🎤 跟我读</button>':'')
+  +'<button class="btn btn-ok" id="wOkBtn">✔️ 我会读啦</button>'
+  +'</div>'
+  +'<div class="nav-row">'
+  +'<button class="btn btn-nav" id="wPrevBtn">⬅️ 上一个</button>'
+  +'<button class="btn btn-ok" id="wNextBtn">'+(isLast?'学完啦！🎉':'下一个 ➡️')+'</button>'
+  +'</div>'
+  +'</div></section>';
+}
+function wGameWord(k){return WORD_STORIES[wGame.story].words[wGame.words[k]];}
+function tplWordGame(){
+ if(!wGame)return '';
+ var s=WORD_STORIES[wGame.story];
+ var W=s.words[wGame.words[wGame.idx]];
+ var opts=wGame.opts[wGame.idx];
+ var tray=opts.map(function(wi){
+  return '<button class="pic-btn" data-w="'+s.words[wi].w+'" aria-label="图片">'+s.words[wi].e+'</button>';
+ }).join('');
+ return '<section class="view bg-water"><div class="game-page">'
+  +'<div class="round-note">第 '+(wGame.idx+1)+' / '+wGame.words.length+' 样宝贝</div>'
+  +'<div class="game-frog">'
+  +'<div class="frog-wrap" id="frogGameW">'+frogSVG()+'</div>'
+  +'<div class="bubble bubble-small" id="wGameBubble">听！呱呱在说什么？点 🔊 再听一遍！</div>'
+  +'</div>'
+  +'<button class="btn btn-small btn-audio" id="wHearBtn">🔊 再听一遍</button>'
+  +'<div class="tray">'+tray+'</div>'
+  +'</div></section>';
+}
+function sayWord(W){speakQueue([{t:W.w,gap:340},{t:W.w,gap:0}]);}
+function sayStoryPage(s,p){
+ var items=[{t:p.en,gap:420}];
+ if(p.w)items.push({t:p.w,gap:320},{t:p.w,gap:0});
+ speakQueue(items);
+}
+function startWordGame(){
+ stopSpeak();
+ var s=WORD_STORIES[storyI];
+ var order=shuffle(s.words.map(function(_,i){return i;}));
+ wGame={story:storyI,words:order,idx:0,earned:0,opts:order.map(function(ti){
+  return shuffle([ti].concat(shuffle(s.words.map(function(_,i){return i;}).filter(function(i){return i!==ti;})).slice(0,3)));
+ })};
+ show('wordGame',storyI);
+ speakWordCurrent();
+}
+function speakWordCurrent(){
+ var W=wGameWord(wGame.idx);
+ speakQueue([{t:W.w,gap:320},{t:W.w,gap:320},{t:'Where is the '+W.w+'?'}]);
+}
+function tapPic(btn){
+ var W=wGameWord(wGame.idx);
+ if(btn.getAttribute('data-w')===W.w){
+  var fg=document.getElementById('frogGameW');
+  var fr=fg.getBoundingClientRect(),br=btn.getBoundingClientRect();
+  btn.style.transition='transform .55s ease-in, opacity .55s';
+  btn.style.transform='translate('+(fr.left+fr.width/2-br.left-br.width/2)+'px,'+(fr.top+fr.height/2-br.top-br.height/2)+'px) scale(.15)';
+  btn.style.opacity='.25';btn.style.pointerEvents='none';
+  sfx.pop();
+  fg.classList.remove('hop');void fg.offsetWidth;fg.classList.add('hop');
+  wGame.earned++;addStar(1);
+  speakQueue([{t:W.w,gap:260},{t:pick(PRAISE_EN)}]);
+  wGame.idx++;
+  setTimeout(function(){if(wGame.idx>=wGame.words.length)wordGameEnd();else{render();speakWordCurrent();}},950);
+ }else{
+  sfx.wrong();
+  speakQueue([{t:btn.getAttribute('data-w'),gap:0}]);
+  btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
+  var b=document.getElementById('wGameBubble');
+  if(b)b.innerHTML='呱？不是这个…再听一听！';
+ }
+}
+function wordGameEnd(){
+ var earned=wGame.earned;
+ var s=WORD_STORIES[wGame.story];
+ sfx.tada();confetti(40);
+ showPanel('🎉 太棒了！你帮呱呱找到了 <b>'+earned+'</b> 样宝贝！<br>《'+s.title+'》的单词都记住啦！'
+  +'<div class="panel-btns"><button class="btn btn-ok" id="wAgainBtn">🔁 再玩一次</button>'
+  +'<button class="btn btn-nav" id="wHomeBtn">🏠 回单词池塘</button></div>');
+ var a=document.getElementById('wAgainBtn');if(a)a.onclick=function(){closePanel();startWordGame();};
+ var hb=document.getElementById('wHomeBtn');if(hb)hb.onclick=function(){closePanel();show('wordHome');};
+}
+function markWordRead(w){
+ if(!prog.wordsRead)prog.wordsRead={};
+ if(!prog.wordsRead[w]){prog.wordsRead[w]=1;addStar(1);}
+ sfx.ding();confetti(14);saveProg();
+}
+function markStoryDone(id){
+ if(!prog.story)prog.story={};
+ var isNew=!prog.story[id];
+ if(isNew){prog.story[id]=1;addStar(2);sfx.tada();confetti(30);}
+ saveProg();
+}
+function coachSayW(msg){var b=document.getElementById('coachBubbleW');if(b)b.innerHTML=msg;}
+
+/* ================= 捉虫子游戏 ================= */
+function startGame(fromL){
+ stopSpeak();
+ var learnedIdx=LETTERS.map(function(L,i){return prog.learned[L.l]?i:-1;}).filter(function(i){return i>=0;});
+ var pool=(learnedIdx.length>=10)?learnedIdx:LETTERS.map(function(_,i){return i;});
+ var targets=shuffle(pool).slice(0,Math.min(8,pool.length));
+ if(fromL!=null){
+  targets=targets.filter(function(i){return i!==fromL;});
+  targets.unshift(fromL);
+  targets=targets.slice(0,8);
+ }
+ game={targets:targets,idx:0,earned:0,roundOpts:targets.map(function(ti){
+  return shuffle([ti].concat(shuffle(LETTERS.map(function(_,i){return i;}).filter(function(i){return i!==ti;})).slice(0,3)));
+ })};
+ show('game');
+ speakCurrent();
+}
+function speakCurrent(){
+ var L=LETTERS[game.targets[game.idx]];
+ speakQueue([{t:L.s,gap:300},{t:L.s,gap:300},{t:'Find '+L.l+'!'}]);
+}
+function tapFly(btn){
+ var L=LETTERS[game.targets[game.idx]];
+ if(btn.getAttribute('data-l')===L.l){
+  var fg=document.getElementById('frogGame');
+  var fr=fg.getBoundingClientRect(),br=btn.getBoundingClientRect();
+  btn.style.transition='transform .55s ease-in, opacity .55s';
+  btn.style.transform='translate('+(fr.left+fr.width/2-br.left-br.width/2)+'px,'+(fr.top+fr.height/2-br.top-br.height/2)+'px) scale(.12)';
+  btn.style.opacity='.25';
+  btn.style.pointerEvents='none';
+  sfx.pop();
+  fg.classList.remove('hop');void fg.offsetWidth;fg.classList.add('hop');
+  game.earned++;addStar(1);
+  speakQueue([{t:pick(PRAISE_EN)}]);
+  game.idx++;
+  setTimeout(function(){if(game.idx>=game.targets.length)gameEnd();else{render();speakCurrent();}},950);
+ }else{
+  sfx.wrong();
+  btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
+  var b=document.getElementById('gameBubble');
+  if(b)b.innerHTML='呱？这不是我要的虫子…再找找！';
+ }
+}
+function gameEnd(){
+ var earned=game.earned;
+ sfx.tada();confetti(40);
+ showPanel('🎉 太棒了！你喂了呱呱 <b>'+earned+'</b> 条虫子！<br><span class="en">Ribbit ribbit!</span> 呱呱吃饱啦！'
+  +'<div class="panel-btns"><button class="btn btn-ok" id="againBtn">🔁 再玩一次</button>'
+  +'<button class="btn btn-nav" id="homeBtn">🏠 回池塘</button></div>');
+ var a=document.getElementById('againBtn');if(a)a.onclick=function(){closePanel();startGame(null);};
+ var hb=document.getElementById('homeBtn');if(hb)hb.onclick=function(){closePanel();show('home');};
+}
+
+/* ================= 撒花 ================= */
+function confetti(n){
+ n=n||24;
+ var layer=document.getElementById('fxLayer');
+ var colors=['#ff5f6d','#ffc371','#47cf73','#4dabf7','#b197fc','#ffd43b','#ff8787'];
+ for(var i=0;i<n;i++){
+  var d=document.createElement('div');d.className='confetti';
+  d.style.left=(Math.random()*100)+'vw';
+  d.style.background=colors[i%colors.length];
+  d.style.animationDuration=(1.6+Math.random()*1.3)+'s';
+  d.style.animationDelay=(Math.random()*0.35)+'s';
+  layer.appendChild(d);
+  (function(dd){setTimeout(function(){dd.remove();},3400);})(d);
+ }
+}
+
+/* ================= 启动 ================= */
+updateStars(false);
+render();
+</script>
+</body>
+</html>
