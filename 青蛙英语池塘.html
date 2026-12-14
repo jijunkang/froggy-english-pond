@@ -154,12 +154,21 @@ button{font-family:inherit;cursor:pointer}
 .bubble{font-size:1.12rem}
 .btn{font-size:1.15rem;padding:12px 20px}
 }
+/* ===== 声音小诊所 ===== */
+#ttsTip{position:fixed;bottom:20px;right:16px;z-index:70;background:#fff9db;border:2px solid #f59f00;color:#5c4400;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);animation:tipBounce 1.2s ease-in-out infinite;}
+@keyframes tipBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.clinic{text-align:left;font-size:15px;margin-top:8px;}
+.clinic .btn{width:100%;}
+.clinic-msg{margin:6px 0 2px;min-height:22px;}
+.clinic-list{margin-top:8px;font-size:14px;color:#555;line-height:1.7;}
+.clinic-voices{margin-top:8px;font-size:12.5px;color:#888;}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="topbar">
     <button id="backBtn" class="icon-btn" hidden aria-label="返回">⬅️</button>
+    <button id="soundBtn" class="icon-btn" aria-label="声音设置">🔊</button>
     <div id="pageTitle" class="page-title">🐸 呱呱英语池塘</div>
     <div id="starBox" class="star-box">⭐ <span id="starCount">0</span></div>
   </header>
@@ -331,17 +340,29 @@ var sfx={
 };
 
 /* ================= 发音 TTS ================= */
-var voiceEN=null;
-function pickVoice(){
- if(!('speechSynthesis' in window))return;
- var vs=speechSynthesis.getVoices();
- voiceEN=vs.find(function(v){return /en[-_]us/i.test(v.lang)&&/natural|neural|jenny|aria|zira|guy|online/i.test(v.name);})
-       ||vs.find(function(v){return /en[-_]us/i.test(v.lang);})
-       ||vs.find(function(v){return /^en/i.test(v.lang);})||null;
+function voiceList(){try{return speechSynthesis.getVoices()||[];}catch(e){return[];}}
+function pickVoice(kind){
+ if(kind>=3)return null;
+ var vs=voiceList();
+ var en=vs.filter(function(v){return /^en/i.test(v.lang);});
+ if(kind===1)return en[0]||null;
+ if(kind===2)return vs.filter(function(v){return v.localService;})[0]||null;
+ return en.filter(function(v){return v.localService;})[0]||null;
 }
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=function(){};}
 var speakEpoch=0;
+var ttsFails=0,ttsTipShown=false;
 function stopSpeak(){speakEpoch++;if('speechSynthesis' in window){try{speechSynthesis.cancel();}catch(e){}}}
+function ttsDead(){
+ ttsFails++;
+ if(ttsFails>=3&&!ttsTipShown){ttsTipShown=true;showTtsTip();}
+}
+function nextKind(k){
+ if(ttsTipShown)return null;
+ var ks=voiceList().length>0?[0,1,2,3]:[3];
+ var p=ks.indexOf(k);
+ return (p<0||p+1>=ks.length)?null:ks[p+1];
+}
 function speakQueue(items){
  if(!('speechSynthesis' in window))return;
  stopSpeak();
@@ -354,27 +375,96 @@ function speakQueue(items){
   var gap=(it.gap==null)?200:it.gap;
   var moved=false;
   function chain(){if(moved||myEpoch!==speakEpoch)return;moved=true;setTimeout(next,gap);}
-  function attempt(tries){
-   if(myEpoch!==speakEpoch)return;
-   var u=new SpeechSynthesisUtterance(it.t);
-   if(voiceEN)u.voice=voiceEN;
-   u.lang='en-US';u.rate=it.rate||0.82;u.pitch=it.pitch||1.05;
-   var started=false;
-   u.onstart=function(){started=true;};
-   u.onend=chain;u.onerror=chain;
-   window.__utt=u;
-   try{speechSynthesis.speak(u);}catch(e){chain();return;}
-   setTimeout(function(){
+  function attempt(kind){
+   if(moved||myEpoch!==speakEpoch)return;
+   function go(){
     if(moved||myEpoch!==speakEpoch)return;
-    if(started||speechSynthesis.speaking||speechSynthesis.pending)return;
-    if(tries<2)setTimeout(function(){attempt(tries+1);},240);
-    else chain();
-   },820);
+    var u=new SpeechSynthesisUtterance(it.t);
+    var v=pickVoice(kind);
+    if(v){u.voice=v;u.lang=v.lang||'en-US';}else{u.lang='en-US';}
+    u.rate=it.rate||0.82;u.pitch=it.pitch||1.05;
+    var started=false;
+    u.onstart=function(){started=true;ttsFails=0;ttsTipShown=false;};
+    u.onend=chain;
+    u.onerror=function(){if(moved||myEpoch!==speakEpoch)return;ttsDead();hardFail(kind);};
+    window.__utt=u;
+    try{speechSynthesis.speak(u);}catch(e){hardFail(kind);return;}
+    setTimeout(function w1(){
+     if(moved||myEpoch!==speakEpoch||started)return;
+     if(speechSynthesis.speaking||speechSynthesis.pending){
+      setTimeout(function w2(){
+       if(moved||myEpoch!==speakEpoch||started)return;
+       hardFail(kind);
+      },1400);
+      return;
+     }
+     hardFail(kind);
+    },760);
+   }
+   function hardFail(k){
+    if(moved||myEpoch!==speakEpoch)return;
+    var nk=nextKind(k);
+    if(nk!=null)setTimeout(function(){attempt(nk);},180);
+    else{ttsDead();chain();}
+   }
+   try{
+    if(speechSynthesis.pending||speechSynthesis.speaking){try{speechSynthesis.cancel();}catch(e2){}setTimeout(go,220);return;}
+   }catch(e3){}
+   go();
   }
-  attempt(0);
+  var startKind=0;
+  if(!pickVoice(0)&&!pickVoice(1))startKind=2;
+  attempt(startKind);
  },150);
 }
 function sayLetter(L){speakQueue([{t:L.l,gap:260},{t:L.s,gap:340},{t:L.w,gap:0}]);}
+
+/* ================= 声音小诊所 ================= */
+function showTtsTip(){
+ if(document.getElementById('ttsTip'))return;
+ var d=document.createElement('div');d.id='ttsTip';
+ d.innerHTML='🐸 听不到声音？点我找原因';
+ d.onclick=function(){if(d.parentNode)d.parentNode.removeChild(d);openSoundClinic();};
+ document.body.appendChild(d);
+}
+function browserName(){
+ var a=navigator.userAgent;
+ if(a.indexOf('Edg/')>-1)return 'Edge';
+ if(a.indexOf('Chrome')>-1)return 'Chrome';
+ if(a.indexOf('Firefox')>-1)return 'Firefox';
+ return '当前浏览器';
+}
+function openSoundClinic(){
+ stopSpeak();
+ closePanel();
+ var vs=voiceList();
+ var voices=vs.length?vs.slice(0,5).map(function(v){return (v.localService?'本地·':'联网·')+v.name;}).join('、')+(vs.length>5?' 等 '+vs.length+' 个':''):'（暂未检测到，点一下页面再回来看）';
+ showPanel('<div class="panel-frog">'+frogSVG()+'</div><b>🐸 声音小诊所</b>'
+  +'<div class="clinic"><button class="btn btn-audio" id="ttsTestBtn">🔊 测试声音</button><div id="ttsTestMsg" class="clinic-msg">点上面的按钮试试</div>'
+  +'<div class="clinic-list">① 检查电脑音量和静音键；右键浏览器标签页看看有没有被静音。<br>② 给 Windows 装英语语音：设置 → 时间和语言 → 语言和区域 → 添加语言「英语(美国)」（勾选"语音"），或在"讲述人"里添加语音。<br>③ 断网时只有"本地"音色能发音，连上网再试试。<br>④ 如果一直没声，换 Edge 或 Chrome 打开本文件。</div>'
+  +'<div class="clinic-voices">电脑里的音色：'+voices+'</div></div>'
+  +'<div class="panel-btns"><button class="btn btn-nav" data-close="1">知道了，呱！</button></div>');
+ var tb=document.getElementById('ttsTestBtn');
+ if(tb)tb.onclick=function(){
+  var msg=document.getElementById('ttsTestMsg');
+  msg.textContent='正在播放…';
+  var ok=false;
+  try{
+   var u=new SpeechSynthesisUtterance('Hello! I am Froggy. Can you hear me?');
+   var v=pickVoice(0)||pickVoice(1)||pickVoice(2);
+   if(v){u.voice=v;u.lang=v.lang||'en-US';}else{u.lang='en-US';}
+   u.rate=0.85;
+   u.onstart=function(){ok=true;msg.textContent='✅ 正在播放！如果听不到，请检查电脑音量。';};
+   u.onerror=function(){if(!ok)msg.textContent='❌ 播放失败：建议用 Edge 或 Chrome 打开本文件。';};
+   speechSynthesis.speak(u);
+   setTimeout(function(){
+    if(ok)return;
+    try{if(speechSynthesis.speaking||speechSynthesis.pending)return;}catch(e){}
+    msg.textContent='❌ 播放失败：建议用 Edge 或 Chrome 打开本文件。';
+   },1500);
+  }catch(e){msg.textContent='❌ 这个浏览器不支持语音，请用 Edge 或 Chrome。';}
+ };
+}
 
 /* ================= 语音识别（跟读） ================= */
 var SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
@@ -561,6 +651,7 @@ function tplGame(){
 /* ================= 事件绑定 ================= */
 function bindView(){
  var m=mainEl();
+ var sb=document.getElementById('soundBtn');if(sb)sb.onclick=openSoundClinic;
  $('#backBtn').onclick=function(){
   if(view==='letter'||view==='game')show('letters');
   else if(view==='story'||view==='wordReview'||view==='wordGame')show('wordHome');
